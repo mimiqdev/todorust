@@ -1159,7 +1159,7 @@ mod tests {
         let mock_response = serde_json::json!({
             "projects": [],
             "items": [],
-            "sections": [{"id": "1", "name": "Section 1", "project_id": "p1", "order": 1, "created_at": "2024-01-01T00:00:00Z"}],
+            "sections": [{"id": "1", "name": "Section 1", "project_id": "p1", "section_order": 1, "added_at": "2024-01-01T00:00:00Z"}],
             "labels": [],
             "filters": [],
             "sync_token": "token"

@@ -98,11 +98,13 @@ pub struct SyncSection {
     pub id: String,
     pub project_id: String,
     pub name: String,
+    #[serde(default, alias = "section_order")]
     pub order: i64,
     #[serde(default)]
     pub is_archived: bool,
     #[serde(default)]
     pub is_deleted: bool,
+    #[serde(default, alias = "added_at")]
     pub created_at: String,
     #[serde(default)]
     pub archived_at: Option<String>,
@@ -249,16 +251,48 @@ mod tests {
             "id": "789",
             "project_id": "123",
             "name": "Section 1",
-            "order": 1,
+            "section_order": 1,
             "is_archived": false,
             "is_deleted": false,
-            "created_at": "2024-01-01T00:00:00Z"
+            "added_at": "2024-01-01T00:00:00Z"
         }"#;
 
         let section: SyncSection = serde_json::from_str(json).unwrap();
         assert_eq!(section.id, "789");
         assert_eq!(section.project_id, "123");
         assert_eq!(section.name, "Section 1");
+        assert_eq!(section.order, 1);
+        assert_eq!(section.created_at, "2024-01-01T00:00:00Z");
+    }
+
+    #[test]
+    fn test_sync_section_deserialization_legacy() {
+        // 旧 API 字段名 (order / created_at) 仍需兼容
+        let json = r#"{
+            "id": "789",
+            "project_id": "123",
+            "name": "Section 1",
+            "order": 2,
+            "created_at": "2023-01-01T00:00:00Z"
+        }"#;
+
+        let section: SyncSection = serde_json::from_str(json).unwrap();
+        assert_eq!(section.order, 2);
+        assert_eq!(section.created_at, "2023-01-01T00:00:00Z");
+    }
+
+    #[test]
+    fn test_sync_section_missing_optional_fields() {
+        // section_order / added_at 缺失时使用默认值,不应报错
+        let json = r#"{
+            "id": "789",
+            "project_id": "123",
+            "name": "Section 1"
+        }"#;
+
+        let section: SyncSection = serde_json::from_str(json).unwrap();
+        assert_eq!(section.order, 0);
+        assert_eq!(section.created_at, "");
     }
 
     #[test]

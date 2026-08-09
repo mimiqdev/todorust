@@ -633,6 +633,7 @@ impl FilterAddArgs {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SectionOrderArgs {
     pub id: String,
+    #[serde(rename = "section_order")]
     pub order: i64,
 }
 
@@ -807,6 +808,27 @@ mod tests {
         let cmd = &commands[0];
         assert_eq!(cmd.type_, "section_reorder");
         assert!(cmd.temp_id.is_none());
+
+        // 新 API 字段名为 section_order
+        let json = serde_json::to_value(cmd).unwrap();
+        let args = &json["args"]["sections"];
+        assert_eq!(args[0]["id"], "123");
+        assert_eq!(args[0]["section_order"], 1);
+        assert!(args[0].get("order").is_none());
+        assert_eq!(args[1]["id"], "456");
+        assert_eq!(args[1]["section_order"], 2);
+    }
+
+    #[test]
+    fn test_section_order_args() {
+        let args = SectionOrderArgs::new("123".to_string(), 5);
+        assert_eq!(args.id, "123");
+        assert_eq!(args.order, 5);
+
+        let json = serde_json::to_value(&args).unwrap();
+        assert_eq!(json["id"], "123");
+        assert_eq!(json["section_order"], 5);
+        assert!(json.get("order").is_none());
     }
 
     #[test]
@@ -1050,13 +1072,6 @@ mod tests {
             .color(Some("purple".to_string()));
         let commands = CommandBuilder::new().filter_add(args).build();
         assert_eq!(commands.len(), 1);
-    }
-
-    #[test]
-    fn test_section_order_args() {
-        let args = SectionOrderArgs::new("123".to_string(), 5);
-        assert_eq!(args.id, "123");
-        assert_eq!(args.order, 5);
     }
 
     #[test]
